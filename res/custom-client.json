@@ -1,0 +1,12 @@
+{
+  "app-name": "DeskAssist",
+  "override-settings": {
+    "custom-rendezvous-server": "deskassist.brandmentors.pro",
+    "relay-server": "deskassist.brandmentors.pro",
+    "key": "",
+    "hide-network-settings": "Y",
+    "hide-server-settings": "Y",
+    "hide-proxy-settings": "Y",
+    "hide-websocket-settings": "Y"
+  }
+}

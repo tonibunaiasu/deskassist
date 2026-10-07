@@ -2357,7 +2357,16 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+// DeskAssist: numele aplicației și serverul Brand Mentors sunt compilate în aplicație.
+// Folosesc același mecanism ca un client personalizat RustDesk Pro, fără semnătura lui.
+const BUILTIN_CUSTOM_CLIENT: &str = include_str!("../res/custom-client.json");
+
+pub fn load_builtin_custom_client() {
+    apply_custom_client(BUILTIN_CUSTOM_CLIENT.as_bytes());
+}
+
 pub fn load_custom_client() {
+    load_builtin_custom_client();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2469,8 +2478,12 @@ pub fn read_custom_client(config: &str) {
         log::error!("Failed to dec custom client config");
         return;
     };
+    apply_custom_client(&data);
+}
+
+fn apply_custom_client(data: &[u8]) {
     let Ok(mut data) =
-        serde_json::from_slice::<std::collections::HashMap<String, serde_json::Value>>(&data)
+        serde_json::from_slice::<std::collections::HashMap<String, serde_json::Value>>(data)
     else {
         log::error!("Failed to parse custom client config");
         return;
