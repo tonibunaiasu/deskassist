@@ -1,0 +1,30 @@
+# DeskAssist by Brand Mentors: serverul RustDesk open-source, pe Hermes.
+# Porturi publicate doar cele folosite de aplicație:
+#   21115/tcp  verificare tip NAT
+#   21116/tcp+udp  serverul de ID
+#   21117/tcp  releul (traficul de ecran când conexiunea directă nu merge)
+# 21118 și 21119 (clientul web) rămân închise.
+services:
+  hbbs:
+    container_name: deskassist-hbbs
+    image: rustdesk/rustdesk-server:1.1.16
+    command: hbbs -k _ -r deskassist.brandmentors.pro:21117
+    ports:
+      - "21115:21115"
+      - "21116:21116"
+      - "21116:21116/udp"
+    volumes:
+      - ./data:/root
+    depends_on:
+      - hbbr
+    restart: unless-stopped
+
+  hbbr:
+    container_name: deskassist-hbbr
+    image: rustdesk/rustdesk-server:1.1.16
+    command: hbbr -k _
+    ports:
+      - "21117:21117"
+    volumes:
+      - ./data:/root
+    restart: unless-stopped
