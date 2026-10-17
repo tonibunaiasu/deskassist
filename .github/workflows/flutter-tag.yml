@@ -8,6 +8,10 @@ on:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+-[0-9]+'
 
+# Tokenul implicit al depozitului e doar citire. Publicarea în Releases cere scriere.
+permissions:
+  contents: write
+
 jobs:
   run-flutter-tag-build:
     uses: ./.github/workflows/flutter-build.yml
