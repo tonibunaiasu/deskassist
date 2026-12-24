@@ -339,7 +339,12 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          # DeskAssist: instalarea caută <app-name>.exe, deci pachetul trebuie să conțină exact numele acesta.
+          APP_NAME=$(python3 -c "import json; print(json.load(open('../../res/custom-client.json', encoding='utf-8'))['app-name'])" | tr -d '\r')
+          mv ../../rustdesk/rustdesk.exe "../../rustdesk/${APP_NAME}.exe"
+          python3 ./generate.py -f ../../rustdesk/ -o . -e "../../rustdesk/${APP_NAME}.exe"
+          # Pașii MSI de mai jos caută în continuare rustdesk.exe.
+          mv "../../rustdesk/${APP_NAME}.exe" ../../rustdesk/rustdesk.exe
           popd
           mkdir -p ./SignOutput
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/deskassist-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
