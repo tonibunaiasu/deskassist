@@ -133,6 +133,24 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      - name: Provide unzip on Windows
+        # Imaginile GitHub din decembrie 2026 nu mai au unzip (actions/runner-images#15504), iar
+        # flutter-action v2.12.0 îl cere și trece mai departe fără el. tar.exe din Windows citește zip.
+        shell: bash
+        run: |
+          command -v unzip && exit 0
+          mkdir -p "$RUNNER_TEMP/unzip-shim"
+          cat > "$RUNNER_TEMP/unzip-shim/unzip" <<'EOF'
+          #!/bin/bash
+          # Acceptă doar forma folosită de flutter-action: unzip -q -o ARHIVA -d FOLDER
+          set -e
+          [ "$#" = 5 ] && [ "$1 $2 $4" = "-q -o -d" ] || { echo "unzip-shim: argumente neașteptate: $*" >&2; exit 2; }
+          mkdir -p "$5"
+          "$(cygpath --sysdir)/tar.exe" -xf "$(cygpath -w "$3")" -C "$(cygpath -w "$5")"
+          EOF
+          chmod +x "$RUNNER_TEMP/unzip-shim/unzip"
+          echo "$RUNNER_TEMP/unzip-shim" >> "$GITHUB_PATH"
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
